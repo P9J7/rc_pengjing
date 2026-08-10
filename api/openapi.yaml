@@ -1,0 +1,107 @@
+openapi: 3.0.3
+info:
+  title: Notify Delivery API
+  version: "1.0.0"
+  description: >
+    内部「可靠 HTTP 通知投递代理」的对外契约。业务系统提交一个完整的外部 HTTP
+    请求(url + headers + body),服务受理后异步、尽力可靠地投递到目标地址,
+    提供 at-least-once 语义。业务方不关心返回值,只要求「不丢」。
+servers:
+  - url: http://localhost:8000
+paths:
+  /api/v1/notifications:
+    post:
+      summary: 提交一条通知
+      description: 受理成功即返回 202,不代表已投递成功。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitRequest"
+      responses:
+        "202":
+          description: 已受理并入队(不代表投递成功)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmitReply"
+        "400":
+          description: 请求非法(缺字段 / url 非法 / method 不支持)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: 入队失败,业务方应重试
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /healthz:
+    get:
+      summary: 健康检查
+      responses:
+        "200":
+          description: ok
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ok
+components:
+  schemas:
+    Target:
+      type: object
+      description: 目标外部请求(由业务方构造,系统仅透传)
+      required: [url]
+      properties:
+        url:
+          type: string
+          description: 目标地址,必须是 http/https
+          example: https://vendor.example.com/webhook
+        method:
+          type: string
+          description: HTTP 方法,缺省 POST
+          enum: [GET, POST, PUT, PATCH, DELETE]
+          default: POST
+        headers:
+          type: object
+          additionalProperties:
+            type: string
+          description: 透传的请求头
+        body:
+          type: string
+          description: 原样透传的请求体(字符串)
+    SubmitRequest:
+      type: object
+      required: [biz_id, notification_id, target]
+      properties:
+        biz_id:
+          type: string
+          description: 业务方标识
+          example: order-service
+        notification_id:
+          type: string
+          description: 通知唯一 id,幂等/去重键(由业务方生成并保证唯一)
+          example: uuid-from-caller
+        target:
+          $ref: "#/components/schemas/Target"
+        max_retries:
+          type: integer
+          description: 最大重试次数,可选;<=0 时使用系统默认(6)
+          example: 6
+    SubmitReply:
+      type: object
+      properties:
+        accepted:
+          type: boolean
+          example: true
+        notification_id:
+          type: string
+          example: uuid-from-caller
+    Error:
+      type: object
+      properties:
+        error:
+          type: string

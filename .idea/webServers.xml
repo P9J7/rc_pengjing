@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="WebServers">
+    <option name="servers">
+      <webServer id="705faced-b3b6-4616-8b85-e356fee99555" name="pengjing" url="http://pengjing.bcc-szzj.baidu.com">
+        <fileTransfer host="pengjing.bcc-szzj.baidu.com" port="8021">
+          <advancedOptions>
+            <advancedOptions dataProtectionLevel="Private" passiveMode="true" shareSSLContext="true" />
+          </advancedOptions>
+        </fileTransfer>
+      </webServer>
+    </option>
+  </component>
+</project>

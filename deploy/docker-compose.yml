@@ -1,0 +1,55 @@
+services:
+  # -------- RocketMQ NameServer --------
+  namesrv:
+    image: apache/rocketmq:5.3.0
+    container_name: rmq-namesrv
+    ports:
+      - "9876:9876"
+    command: sh mqnamesrv
+    environment:
+      JAVA_OPT_EXT: "-Xms256m -Xmx256m -Xmn128m"
+
+  # -------- RocketMQ Broker + Proxy --------
+  broker:
+    image: apache/rocketmq:5.3.0
+    container_name: rmq-broker
+    depends_on:
+      - namesrv
+    ports:
+      - "10909:10909"
+      - "10911:10911"
+      - "8080:8080"    # proxy gRPC/HTTP
+      - "8081:8081"    # proxy remoting
+    environment:
+      NAMESRV_ADDR: "namesrv:9876"
+      JAVA_OPT_EXT: "-Xms512m -Xmx512m -Xmn256m"
+    # brokerIP1=127.0.0.1 让宿主机客户端经映射端口直连(单机本地场景)。
+    volumes:
+      - ./rocketmq/broker.conf:/home/rocketmq/rocketmq-5.3.0/conf/broker.conf:ro
+    command: sh mqbroker --enable-proxy -c /home/rocketmq/rocketmq-5.3.0/conf/broker.conf
+    # 说明:5.x 以 --enable-proxy 方式在 broker 内联启动 proxy。
+    # 若使用 4.x,请改用 rocketmq-namesrv + rocketmq-broker 4.9.x 镜像并去掉 proxy。
+
+  # -------- Redis --------
+  redis:
+    image: redis:7-alpine
+    container_name: notify-redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+
+  # -------- RocketMQ Dashboard(可选,便于查看 topic / 死信)--------
+  dashboard:
+    image: apacherocketmq/rocketmq-dashboard:latest
+    container_name: rmq-dashboard
+    depends_on:
+      - namesrv
+    ports:
+      - "18080:8080"
+    environment:
+      JAVA_OPTS: "-Drocketmq.namesrv.addr=namesrv:9876"
+
+volumes:
+  redis-data:

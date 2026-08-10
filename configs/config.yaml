@@ -1,0 +1,29 @@
+# notifyd 应用配置。standalone / service / worker 各取所需字段。
+# 时长支持 Go duration 写法(如 10s、168h)。
+
+server:
+  addr: ":8000"
+  demo: true            # 挂载 /demo/* 假供应商端点,便于检查人验证;生产可置 false
+  metrics_addr: ":9090" # worker 侧 /metrics 监听地址
+
+delivery:
+  workers: 4
+  request_timeout: 10s
+  # 退避档:第 1..N 次重试的等待时长;用尽后进死信。
+  # 演示用短档;生产建议改长档,如 [10s, 30s, 1m, 5m, 30m, 2h]。
+  backoff: [1s, 2s, 4s, 8s, 16s, 32s]
+
+dedup:
+  kind: redis           # redis | memory
+  ttl: 168h             # 完成标记过期(7 天)
+
+rocketmq:
+  endpoint: 127.0.0.1:8080
+  consumer_group: notify-delivery-group
+  topic_main: notify-main
+  topic_dlq: notify-dlq
+
+redis:
+  addr: 127.0.0.1:6379
+  password: ""
+  db: 0
