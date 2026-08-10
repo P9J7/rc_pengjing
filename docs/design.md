@@ -259,4 +259,4 @@ go run ./cmd/standalone   # 内存版,监听 :8000
 go test ./...                       # 关键路径单测
 ```
 
-完整实现规格与开发指引见 `docs/plan.md`;AI 使用说明见 `docs/AI_USAGE.md`。
+完整实现规格与开发指引见 `docs/plan.md`;AI 使用说明见 `ai_usage.md`。

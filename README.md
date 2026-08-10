@@ -11,7 +11,7 @@
 | `docs/requirements.md` | 需求(作业原题) |
 | `docs/design.md` | **核心**:问题理解、架构、系统边界、可靠性与关键取舍 |
 | `docs/plan.md` | 实现规格、消息契约、目录结构、退避/去重细节 |
-| `docs/AI_USAGE.md` | AI 使用说明:哪里帮了忙、哪些建议未采纳、哪些决策自己做 |
+| `docs/ai_usage.md` | AI 使用说明:哪里帮了忙、哪些建议未采纳、哪些决策自己做 |
 
 接口契约见 `api/openapi.yaml`。若只看一份,请看 `docs/design.md`。
 
